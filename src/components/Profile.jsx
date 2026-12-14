@@ -11,7 +11,27 @@ import PasswordInput from './PasswordInput'
 import { useToast } from './FeedbackProvider'
 import useSignOut from '../hooks/useSignOut'
 
-export default function Profile({ userData, className }) {
+const ROLE_LABEL = { teacher: 'Teacher', parent: 'Parent', student: 'Student' }
+
+function passwordError(err) {
+  switch (err?.code) {
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'That is not your current password.'
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Try again later.'
+    case 'auth/network-request-failed':
+      return 'No connection. Check your internet and try again.'
+    case 'auth/requires-recent-login':
+      return 'Please sign out and sign in again, then change your password.'
+    case 'auth/weak-password':
+      return 'New password must be at least 6 characters.'
+    default:
+      return err?.message || 'Could not change the password. Try again.'
+  }
+}
+
+export default function Profile({ userData, className, classPin }) {
   const toast = useToast()
   const signOutUser = useSignOut()
   const [tab, setTab] = useState('account')
@@ -24,10 +44,11 @@ export default function Profile({ userData, className }) {
   const [busy, setBusy] = useState(false)
   const [copiedPin, setCopiedPin] = useState(false)
 
+  const effectivePin = classPin || userData.classPin
+
   const flash = (text) => {
     setNotice(text)
     setError('')
-    setTimeout(() => setNotice(''), 4000)
   }
 
   const saveUsername = async () => {
@@ -52,7 +73,7 @@ export default function Profile({ userData, className }) {
     }
   }
 
-    const changePassword = async (e) => {
+  const changePassword = async (e) => {
     e.preventDefault()
     setError('')
     setNotice('')
@@ -66,67 +87,58 @@ export default function Profile({ userData, className }) {
     }
     setBusy(true)
     try {
-      const user = auth.currentUser // Получаем текущего пользователя
-      
+      const user = auth.currentUser
       if (!user) {
-        throw new Error('User context not found. Re-login please.')
+        throw new Error('You are signed out. Sign in again to change your password.')
       }
 
-      const credential = EmailAuthProvider.credential(
-        user.email,
-        currentPassword
-      )
-      
-      // ИСПРАВЛЕНО: Передаем user вместо auth
-      await reauthenticateWithCredential(user, credential) 
-      
-      // ИСПРАВЛЕНО: Передаем user вместо auth.currentUser
+      const credential = EmailAuthProvider.credential(user.email, currentPassword)
+      await reauthenticateWithCredential(user, credential)
       await updatePassword(user, newPassword)
 
       setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
-      flash('Password changed. Remember it — there is no way to recover it.')
+      flash('Password changed.')
     } catch (err) {
-      setError(
-        err.code === 'auth/wrong-password'
-          ? 'That is not your current password.'
-          : err.code === 'auth/too-many-requests'
-          ? 'Too many attempts. Try again later.'
-          : err.message
-      )
+      setError(passwordError(err))
     } finally {
       setBusy(false)
     }
   }
 
-
   return (
     <div>
-      <div className="tabs">
-        <div
+      <div className="tabs" role="tablist" aria-label="Profile sections">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'account'}
           className={tab === 'account' ? 'tab on' : 'tab'}
           onClick={() => setTab('account')}
         >
           Account
-        </div>
-        {userData.classPin && (
-          <div
+        </button>
+        {effectivePin && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'privacy'}
             className={tab === 'privacy' ? 'tab on' : 'tab'}
             onClick={() => setTab('privacy')}
           >
             Class PIN
-          </div>
+          </button>
         )}
       </div>
 
       {error && (
-        <div className="note error" style={{ marginBottom: 16 }}>
+        <div className="note error" style={{ marginBottom: 16 }} role="alert">
           {error}
         </div>
       )}
       {notice && (
-        <div className="note ok" style={{ marginBottom: 16 }}>
+        <div className="note ok" style={{ marginBottom: 16 }} role="status">
           {notice}
         </div>
       )}
@@ -139,9 +151,10 @@ export default function Profile({ userData, className }) {
             </div>
 
             <div className="field">
-              <label>Username</label>
+              <label htmlFor="profile-username">Username</label>
               <div className="hstack">
                 <input
+                  id="profile-username"
                   className="input"
                   style={{ flex: 1, minWidth: 180 }}
                   value={username}
@@ -150,7 +163,7 @@ export default function Profile({ userData, className }) {
                 <button
                   className="btn btn-ghost"
                   onClick={saveUsername}
-                  disabled={busy}
+                  disabled={busy || username.trim() === userData.username}
                 >
                   Save
                 </button>
@@ -158,22 +171,28 @@ export default function Profile({ userData, className }) {
             </div>
 
             <div className="field">
-              <label>Email</label>
-              <input className="input" value={userData.email || ''} readOnly />
+              <label htmlFor="profile-email">Email</label>
+              <input id="profile-email" className="input" value={userData.email || ''} readOnly />
             </div>
 
             <div className="grid grid-2">
               <div className="field">
-                <label>Role</label>
+                <label htmlFor="profile-role">Role</label>
                 <input
+                  id="profile-role"
                   className="input"
-                  value={userData.role === 'teacher' ? 'Teacher' : userData.role === 'parent' ? 'Parent' : 'Student'}
+                  value={ROLE_LABEL[userData.role] || 'Student'}
                   readOnly
                 />
               </div>
               <div className="field">
-                <label>Class</label>
-                <input className="input" value={className || '—'} readOnly />
+                <label htmlFor="profile-class">Class</label>
+                <input
+                  id="profile-class"
+                  className="input"
+                  value={className || '—'}
+                  readOnly
+                />
               </div>
             </div>
           </div>
@@ -183,14 +202,15 @@ export default function Profile({ userData, className }) {
               <div>
                 <div className="card-title">Change password</div>
                 <div className="card-sub">
-                  Remember it — a lost password cannot be recovered
+                  You can also reset it by email from the sign-in screen.
                 </div>
               </div>
             </div>
             <form onSubmit={changePassword}>
               <div className="field">
-                <label>Current password</label>
+                <label htmlFor="current-password">Current password</label>
                 <PasswordInput
+                  id="current-password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   autoComplete="current-password"
@@ -199,8 +219,9 @@ export default function Profile({ userData, className }) {
               </div>
               <div className="grid grid-2">
                 <div className="field">
-                  <label>New password</label>
+                  <label htmlFor="new-password">New password</label>
                   <PasswordInput
+                    id="new-password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     autoComplete="new-password"
@@ -209,8 +230,9 @@ export default function Profile({ userData, className }) {
                   />
                 </div>
                 <div className="field">
-                  <label>Confirm new password</label>
+                  <label htmlFor="confirm-password">Confirm new password</label>
                   <PasswordInput
+                    id="confirm-password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     autoComplete="new-password"
@@ -222,7 +244,6 @@ export default function Profile({ userData, className }) {
               <button
                 type="submit"
                 className="btn btn-primary"
-                style={{ width: 'auto' }}
                 disabled={busy}
               >
                 {busy ? 'Updating...' : 'Change password'}
@@ -255,7 +276,7 @@ export default function Profile({ userData, className }) {
         </>
       )}
 
-      {tab === 'privacy' && (
+      {tab === 'privacy' && effectivePin && (
         <div className="card">
           <div className="card-head">
             <div>
@@ -270,14 +291,14 @@ export default function Profile({ userData, className }) {
             <div className="stat-label" style={{ marginBottom: 6 }}>
               Your class PIN
             </div>
-            <div className="pin">{userData.classPin}</div>
+            <div className="pin">{effectivePin}</div>
           </div>
 
           <div className="hstack">
             <button
               className="btn btn-ghost"
               onClick={async () => {
-                const ok = await copyToClipboard(userData.classPin)
+                const ok = await copyToClipboard(effectivePin)
                 if (ok) {
                   setCopiedPin(true)
                   setTimeout(() => setCopiedPin(false), 2000)

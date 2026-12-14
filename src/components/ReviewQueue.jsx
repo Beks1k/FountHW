@@ -48,6 +48,7 @@ export default function ReviewQueue({
 }) {
   const [filter, setFilter] = useState('all')
   const [showCleared, setShowCleared] = useState(false)
+  const [clearedSearch, setClearedSearch] = useState('')
 
   const classMap = useMemo(
     () => Object.fromEntries(classes.map((c) => [c.id, c])),
@@ -151,9 +152,9 @@ export default function ReviewQueue({
   const counts = useMemo(() => {
     const c = { high: 0, medium: 0, low: 0 }
     flagged.forEach((row) => {
-      row.warnings.forEach((w) => {
-        c[w.severity]++
-      })
+      if (row.warnings.some((w) => w.severity === 'high')) c.high++
+      if (row.warnings.some((w) => w.severity === 'medium')) c.medium++
+      if (row.warnings.some((w) => w.severity === 'low')) c.low++
     })
     return c
   }, [flagged])
@@ -163,7 +164,14 @@ export default function ReviewQueue({
   )
 
   const cleared = users.filter((u) => u.warningsCleared && !u.banned)
-  const totalProblems = counts.high + counts.medium + counts.low
+  const clearedTerm = clearedSearch.trim().toLowerCase()
+  const clearedVisible = cleared.filter(
+    (u) =>
+      !clearedTerm ||
+      (u.username || '').toLowerCase().includes(clearedTerm) ||
+      (u.email || '').toLowerCase().includes(clearedTerm)
+  )
+  const totalProblems = flagged.length
 
   if (users.length === 0) {
     return <div className="empty">No accounts to review yet</div>
@@ -190,7 +198,9 @@ export default function ReviewQueue({
         {['all', 'high', 'medium', 'low'].map((f) => (
           <button
             key={f}
+            type="button"
             className={`review-filter ${filter === f ? 'active' : ''}`}
+            aria-pressed={filter === f}
             onClick={() => setFilter(f)}
           >
             {f === 'all' ? 'All' : SEVERITY_LABEL[f]}
@@ -198,7 +208,9 @@ export default function ReviewQueue({
         ))}
         {cleared.length > 0 && (
           <button
+            type="button"
             className={`review-filter ${showCleared ? 'active' : ''}`}
+            aria-pressed={showCleared}
             onClick={() => setShowCleared(!showCleared)}
           >
             Cleared ({cleared.length})
@@ -209,6 +221,56 @@ export default function ReviewQueue({
       {totalProblems === 0 && (
         <div className="empty">
           Nothing looks suspicious. Every account has a valid email domain.
+        </div>
+      )}
+
+      {totalProblems > 0 && visible.length === 0 && (
+        <div className="empty">No accounts at this level right now.</div>
+      )}
+
+      {showCleared && (
+        <div className="cleared-panel">
+          <div className="admin-subheading">Cleared accounts</div>
+          <div className="field">
+            <div className="search-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.5-3.5" />
+              </svg>
+              <input
+                className="input"
+                type="search"
+                placeholder="Search cleared accounts..."
+                value={clearedSearch}
+                onChange={(e) => setClearedSearch(e.target.value)}
+                aria-label="Search cleared accounts"
+              />
+            </div>
+          </div>
+
+          {clearedVisible.length === 0 ? (
+            <div className="empty">No cleared accounts match that search.</div>
+          ) : (
+            <div className="list">
+              {clearedVisible.map((u) => (
+                <div key={u.id} className="row">
+                  <div className="row-main">
+                    <div className="row-title">{u.username || '(no username)'}</div>
+                    <div className="row-meta">{u.email}</div>
+                  </div>
+                  <div className="row-actions">
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => onClear(u, true)}
+                    >
+                      Move back to review
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -226,8 +288,7 @@ export default function ReviewQueue({
             </div>
             <div className="review-item-actions">
               <button
-                className="btn btn-ghost btn-sm"
-                style={{ background: '#d1fae5', color: '#059669' }}
+                className="btn btn-grade btn-sm"
                 onClick={() => onClear(row.user)}
               >
                 Looks fine
@@ -238,8 +299,7 @@ export default function ReviewQueue({
                 }
                 return (
                   <button
-                    className="btn btn-ghost btn-sm"
-                    style={{ background: '#fee2e2', color: '#dc2626' }}
+                    className="btn btn-danger btn-sm"
                     onClick={() => onBan(row.user)}
                   >
                     Ban

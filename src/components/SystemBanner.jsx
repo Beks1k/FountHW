@@ -10,19 +10,27 @@ export default function SystemBanner() {
       collection(db, 'systemNotifications'),
       where('active', '==', true)
     )
-    const unsub = onSnapshot(q, (snap) => {
-      setNotes(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
-    })
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        setNotes(
+          snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+        )
+      },
+      () => setNotes([])
+    )
     return () => unsub()
   }, [])
 
   if (notes.length === 0) return null
 
   return (
-    <div className="system-banner">
+    <div className="system-banner" role="status" aria-live="polite">
       {notes.map((note) => (
         <div key={note.id} className="system-note">
-          <strong>System Notification</strong>
+          <strong>System notification</strong>
           <span>{note.message}</span>
         </div>
       ))}

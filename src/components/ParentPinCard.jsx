@@ -5,15 +5,20 @@ import { useToast } from './FeedbackProvider'
 import { createParentPin } from '../utils/parentLink'
 
 function withTimeout(promise, ms) {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) =>
-      setTimeout(
-        () => reject(Object.assign(new Error('timeout'), { code: 'timeout' })),
-        ms
-      )
-    ),
-  ])
+  let timer
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(
+      () => reject(Object.assign(new Error('timeout'), { code: 'timeout' })),
+      ms
+    )
+  })
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
+}
+
+function pinErrorMessage(code) {
+  if (code === 'timeout') return 'This is taking too long. Check your connection and try again.'
+  if (code === 'permission-denied') return 'Your account is not allowed to create a PIN. Ask your teacher.'
+  return 'We could not create your parent PIN. Try again in a moment.'
 }
 
 export default function ParentPinCard({ userData }) {
@@ -39,7 +44,6 @@ export default function ParentPinCard({ userData }) {
       )
       setLocalPin(created)
     } catch (err) {
-      console.error('Parent PIN failed:', err)
       setErrorCode(err?.code || err?.message || 'unknown')
     } finally {
       running.current = false
@@ -67,7 +71,9 @@ export default function ParentPinCard({ userData }) {
         </div>
       </div>
 
-      {pin ? (
+      {!userData.classId ? (
+        <div className="empty">Join a class first, then your parent PIN will appear here.</div>
+      ) : pin ? (
         <>
           <div className="pinbox" style={{ marginBottom: 16 }}>
             <div className="stat-label" style={{ marginBottom: 6 }}>
@@ -93,10 +99,10 @@ export default function ParentPinCard({ userData }) {
       ) : errorCode ? (
         <>
           <div className="note error" style={{ marginBottom: 12 }}>
-            Could not create your PIN ({errorCode}).
+            {pinErrorMessage(errorCode)}
           </div>
           <button className="btn btn-ghost" onClick={create} disabled={busy}>
-            Try again
+            {busy ? 'Trying again...' : 'Try again'}
           </button>
         </>
       ) : (

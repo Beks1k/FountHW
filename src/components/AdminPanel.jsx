@@ -22,6 +22,7 @@ export default function AdminPanel({ userData }) {
   const [notifications, setNotifications] = useState([])
   const [message, setMessage] = useState('')
   const [search, setSearch] = useState('')
+  const [bannedSearch, setBannedSearch] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
@@ -75,6 +76,10 @@ export default function AdminPanel({ userData }) {
       await updateDoc(doc(db, 'users', user.id), {
         warningsCleared: !undo,
       })
+      toast(
+        undo ? `${user.username} moved back to review` : `${user.username} marked as fine`,
+        'success'
+      )
     } catch (err) {
       setError(err.message)
     }
@@ -204,42 +209,40 @@ export default function AdminPanel({ userData }) {
     [users]
   )
 
+  const bannedVisible = useMemo(() => {
+    const term = bannedSearch.trim().toLowerCase()
+    if (!term) return banned
+    return banned.filter(
+      (u) =>
+        (u.username || '').toLowerCase().includes(term) ||
+        (u.email || '').toLowerCase().includes(term)
+    )
+  }, [banned, bannedSearch])
+
   return (
     <div>
-      {error && <div className="note error">{error}</div>}
-      {notice && <div className="note ok">{notice}</div>}
+      {error && <div className="note error" role="alert">{error}</div>}
+      {notice && <div className="note ok" role="status">{notice}</div>}
 
-      <div className="admin-tabs">
-        <button
-          className={tab === 'review' ? 'active' : ''}
-          onClick={() => setTab('review')}
-        >
-          Review
-        </button>
-        <button
-          className={tab === 'users' ? 'active' : ''}
-          onClick={() => setTab('users')}
-        >
-          Users ({users.length})
-        </button>
-        <button
-          className={tab === 'banned' ? 'active' : ''}
-          onClick={() => setTab('banned')}
-        >
-          Banned ({banned.length})
-        </button>
-        <button
-          className={tab === 'broadcast' ? 'active' : ''}
-          onClick={() => setTab('broadcast')}
-        >
-          Broadcasts
-        </button>
-        <button
-          className={tab === 'maintenance' ? 'active' : ''}
-          onClick={() => setTab('maintenance')}
-        >
-          Maintenance
-        </button>
+      <div className="admin-tabs" role="tablist" aria-label="Admin sections">
+        {[
+          ['review', 'Review'],
+          ['users', `Users (${users.length})`],
+          ['banned', `Banned (${banned.length})`],
+          ['broadcast', 'Broadcasts'],
+          ['maintenance', 'Data repair'],
+        ].map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            className={tab === id ? 'active' : ''}
+            onClick={() => setTab(id)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {tab === 'review' && (
@@ -262,7 +265,7 @@ export default function AdminPanel({ userData }) {
 
       {tab === 'maintenance' && (
         <div className="card">
-          <h3>Maintenance</h3>
+          <h3>Data repair</h3>
           <p className="card-hint">
             Homework and announcements posted before groups existed have no
             target, so students cannot see them. This gives them the
@@ -317,8 +320,7 @@ export default function AdminPanel({ userData }) {
                       {note.active ? 'Hide' : 'Show'}
                     </button>
                     <button
-                      className="btn btn-ghost btn-sm"
-                      style={{ background: '#fee2e2', color: '#dc2626' }}
+                      className="btn btn-danger btn-sm"
                       onClick={() => deleteNotification(note)}
                     >
                       Remove
@@ -338,11 +340,34 @@ export default function AdminPanel({ userData }) {
             Locked out immediately and cannot sign in. Unban to let them back in.
           </p>
 
+          {banned.length > 0 && (
+            <div className="field">
+              <div className="search-field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+                <input
+                  className="input"
+                  type="search"
+                  placeholder="Search banned accounts..."
+                  value={bannedSearch}
+                  onChange={(e) => setBannedSearch(e.target.value)}
+                  aria-label="Search banned accounts"
+                />
+              </div>
+            </div>
+          )}
+
           {banned.length === 0 && (
             <div className="empty">No banned accounts</div>
           )}
 
-          {banned.map((u) => (
+          {banned.length > 0 && bannedVisible.length === 0 && (
+            <div className="empty">No banned accounts match that search.</div>
+          )}
+
+          {bannedVisible.map((u) => (
             <div key={u.id} className="admin-user">
               <div className="admin-user-info">
                 <span className="admin-user-name">
@@ -362,8 +387,7 @@ export default function AdminPanel({ userData }) {
               </div>
               <div className="admin-user-actions">
                 <button
-                  className="btn btn-ghost btn-sm"
-                  style={{ background: '#d1fae5', color: '#059669' }}
+                  className="btn btn-grade btn-sm"
                   onClick={() => toggleBan(u)}
                 >
                   Unban
@@ -438,12 +462,7 @@ export default function AdminPanel({ userData }) {
                     )}
                     {u.email !== userData.email && (
                       <button
-                        className="btn btn-ghost btn-sm"
-                        style={
-                          u.banned
-                            ? { background: '#d1fae5', color: '#059669' }
-                            : { background: '#fee2e2', color: '#dc2626' }
-                        }
+                        className={`btn btn-sm ${u.banned ? 'btn-grade' : 'btn-danger'}`}
                         onClick={() => toggleBan(u)}
                       >
                         {u.banned ? 'Unban' : 'Ban'}

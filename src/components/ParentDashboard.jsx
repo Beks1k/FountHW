@@ -3,12 +3,13 @@ import { auth, db } from '../firebase'
 import { collection, query, where, onSnapshot, doc } from 'firebase/firestore'
 import SystemBanner from './SystemBanner'
 import Profile from './Profile'
+import Modal from './Modal'
 import AppShell from './AppShell'
 import { useToast } from './FeedbackProvider'
 import { linkChild, linkErrorMessage } from '../utils/parentLink'
 
 const isGraded = (hw) => hw?.graded !== false
-const todayStr = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD
+const todayStr = () => new Date().toLocaleDateString('en-CA')
 
 function StatusChip({ row }) {
   if (row.status === 'graded')
@@ -20,7 +21,7 @@ function StatusChip({ row }) {
   if (row.status === 'done')
     return <span className="chip amber dot">{row.graded ? 'Submitted' : 'Done'}</span>
   if (row.status === 'overdue')
-    return <span className="chip" style={{ color: '#dc2626' }}>Overdue</span>
+    return <span className="chip red dot">Overdue</span>
   return <span className="chip">Not started</span>
 }
 
@@ -30,8 +31,10 @@ export default function ParentDashboard({ userData }) {
   const [tab, setTab] = useState('homework')
   const [children, setChildren] = useState([])
   const [childrenLoaded, setChildrenLoaded] = useState(false)
+  const [childrenError, setChildrenError] = useState('')
   const [selectedId, setSelectedId] = useState(null)
   const [child, setChild] = useState(null)
+  const [childError, setChildError] = useState('')
   const [classInfo, setClassInfo] = useState({ name: '', groups: {} })
   const [homework, setHomework] = useState([])
   const [announcements, setAnnouncements] = useState([])
@@ -52,6 +55,7 @@ export default function ParentDashboard({ userData }) {
   // The children this parent has linked.
   useEffect(() => {
     if (!uid) return
+    setChildrenError('')
     return onSnapshot(
       query(collection(db, 'parentChildren'), where('parentId', '==', uid)),
       (snap) => {
@@ -60,23 +64,37 @@ export default function ParentDashboard({ userData }) {
             .map((d) => ({ id: d.id, ...d.data() }))
             .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''))
         )
+        setChildrenError('')
         setChildrenLoaded(true)
       },
-      () => setChildrenLoaded(true)
+      () => {
+        setChildrenError(
+          'Could not load your linked children. Check your connection.'
+        )
+        setChildrenLoaded(true)
+      }
     )
   }, [uid])
 
   // The selected child's profile.
   useEffect(() => {
     setChild(null)
+    setChildError('')
     setHomework([])
     setAnnouncements([])
     setSubmissions([])
+    setClassInfo({ name: '', groups: {} })
     if (!activeId) return
     return onSnapshot(
       doc(db, 'users', activeId),
-      (snap) => setChild(snap.exists() ? snap.data() : null),
-      () => {}
+      (snap) => {
+        setChild(snap.exists() ? snap.data() : null)
+        setChildError('')
+      },
+      () =>
+        setChildError(
+          'Could not load this child’s profile. Check your connection.'
+        )
     )
   }, [activeId])
 
@@ -84,6 +102,8 @@ export default function ParentDashboard({ userData }) {
   useEffect(() => {
     if (!activeId || !classId) return
     const unsubs = []
+    const onError = () =>
+      setChildError('Some class data could not be loaded. Check your connection.')
 
     unsubs.push(
       onSnapshot(
@@ -94,7 +114,7 @@ export default function ParentDashboard({ userData }) {
             setClassInfo({ name: d.name || '', groups: d.groups || {} })
           }
         },
-        () => {}
+        onError
       )
     )
 
@@ -124,7 +144,7 @@ export default function ParentDashboard({ userData }) {
             snaps[0] = s.docs
             update()
           },
-          () => {}
+          onError
         )
       )
       if (groupId) {
@@ -139,7 +159,7 @@ export default function ParentDashboard({ userData }) {
               snaps[1] = s.docs
               update()
             },
-            () => {}
+            onError
           )
         )
       }
@@ -156,7 +176,7 @@ export default function ParentDashboard({ userData }) {
           where('classId', '==', classId)
         ),
         (snap) => setSubmissions(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
-        () => {}
+        onError
       )
     )
 
@@ -206,6 +226,7 @@ export default function ParentDashboard({ userData }) {
 
   const addChild = async (e) => {
     e.preventDefault()
+    if (adding) return
     setAddError('')
     setAdding(true)
     try {
@@ -217,7 +238,8 @@ export default function ParentDashboard({ userData }) {
       toast('Child added', 'success')
     } catch (err) {
       setAddError(
-        linkErrorMessage(err) || 'Could not add your child. Check your connection and try again.'
+        linkErrorMessage(err) ||
+          'Could not add your child. Check your connection and try again.'
       )
     } finally {
       setAdding(false)
@@ -227,12 +249,13 @@ export default function ParentDashboard({ userData }) {
   if (!childrenLoaded) {
     return (
       <div className="loading">
-        <div className="spinner"></div>
+        <div className="spinner" aria-hidden="true"></div>
+        <p>Loading your family...</p>
       </div>
     )
   }
 
-  const noChildren = children.length === 0
+  const noChildren = children.length === 0 && !childrenError
   const view = noChildren && tab !== 'profile' ? 'children' : tab
   const openRow = rows.find((r) => r.hw.id === openId) || null
 
@@ -258,22 +281,25 @@ export default function ParentDashboard({ userData }) {
     <div className="card" style={{ marginBottom: 14 }}>
       <div className="card-head">
         <div>
-          <div className="card-title">{noChildren ? 'Add your child' : 'Add another child'}</div>
+          <div className="card-title">
+            {noChildren ? 'Add your child' : 'Add another child'}
+          </div>
           <div className="card-sub">
             Ask your child for their parent PIN. It is in their Profile tab.
           </div>
         </div>
       </div>
       {addError && (
-        <div className="note error" style={{ marginBottom: 16 }}>
+        <div className="note error" role="alert" style={{ marginBottom: 16 }}>
           {addError}
         </div>
       )}
       <form onSubmit={addChild}>
         <div className="grid grid-2">
           <div className="field">
-            <label>Parent PIN (6 digits)</label>
+            <label htmlFor="child-pin">Parent PIN (6 digits)</label>
             <input
+              id="child-pin"
               className="input"
               type="text"
               inputMode="numeric"
@@ -284,8 +310,9 @@ export default function ParentDashboard({ userData }) {
             />
           </div>
           <div className="field">
-            <label>Child&apos;s username</label>
+            <label htmlFor="child-name">Child&apos;s username</label>
             <input
+              id="child-name"
               className="input"
               type="text"
               value={childName}
@@ -322,8 +349,9 @@ export default function ParentDashboard({ userData }) {
       actions={
         children.length > 1 ? (
           <select
-            className="input"
+            className="input child-select"
             value={activeId || ''}
+            aria-label="Choose a child"
             onChange={(e) => setSelectedId(e.target.value)}
           >
             {children.map((c) => (
@@ -336,6 +364,25 @@ export default function ParentDashboard({ userData }) {
       }
     >
       <SystemBanner />
+
+      {childrenError && (
+        <div className="note error" role="alert" style={{ marginBottom: 16 }}>
+          {childrenError}{' '}
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => window.location.reload()}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {childError && !childrenError && (
+        <div className="note error" role="alert" style={{ marginBottom: 16 }}>
+          {childError}
+        </div>
+      )}
 
       {view === 'homework' && (
         <>
@@ -355,7 +402,7 @@ export default function ParentDashboard({ userData }) {
               <div className="stat-value">{stats.average != null ? stats.average : '—'}</div>
               <div className="stat-note">percent</div>
             </div>
-            <div className="stat amber">
+            <div className={stats.overdue > 0 ? 'stat red' : 'stat amber'}>
               <div className="stat-label">Overdue</div>
               <div className="stat-value">{stats.overdue}</div>
               <div className="stat-note">not handed in</div>
@@ -366,24 +413,36 @@ export default function ParentDashboard({ userData }) {
             <div className="card-head">
               <div>
                 <div className="card-title">Homework</div>
-                <div className="card-sub">Tap one to see the details</div>
+                <div className="card-sub">
+                  {child ? 'Tap one to see the details' : 'Loading child...'}
+                </div>
               </div>
             </div>
             {rows.length === 0 ? (
-              <div className="empty">No homework assigned yet</div>
+              <div className="empty">
+                {child ? 'No homework assigned yet' : 'Loading homework...'}
+              </div>
             ) : (
               <div className="list">
                 {rows.map((r) => (
                   <div
                     key={r.hw.id}
-                    className="row"
-                    style={{ cursor: 'pointer' }}
+                    className="row clickable"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setOpenId(r.hw.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        setOpenId(r.hw.id)
+                      }
+                    }}
                   >
                     <div className="row-main">
                       <div className="row-title">{r.hw.title}</div>
                       <div className="row-meta">
-                        Due {r.hw.dueDate} · {r.graded ? `${r.max} points` : 'Not graded'}
+                        Due {r.hw.dueDate || '—'} ·{' '}
+                        {r.graded ? `${r.max} points` : 'Not graded'}
                       </div>
                       <div className="row-badges">
                         <span className="chip accent">{targetLabel(r.hw.groupIds)}</span>
@@ -419,7 +478,7 @@ export default function ParentDashboard({ userData }) {
                   <div className="row-main">
                     <div className="row-title">{r.hw.title}</div>
                     <div className="row-meta">
-                      Due {r.hw.dueDate} · out of {r.max}
+                      Due {r.hw.dueDate || '—'} · out of {r.max}
                     </div>
                   </div>
                   <div className="row-actions">
@@ -451,11 +510,15 @@ export default function ParentDashboard({ userData }) {
                 <div key={ann.id} className="row">
                   <div className="row-main">
                     <div className="row-title">{ann.title}</div>
-                    <div className="row-meta">{ann.message}</div>
+                    <div className="row-meta" style={{ whiteSpace: 'pre-wrap' }}>
+                      {ann.message}
+                    </div>
                     <div className="row-badges">
                       <span className="chip accent">{targetLabel(ann.groupIds)}</span>
                       <span className="chip">
-                        {new Date(ann.createdAt).toLocaleDateString()}
+                        {ann.createdAt
+                          ? new Date(ann.createdAt).toLocaleDateString()
+                          : '—'}
                       </span>
                     </div>
                   </div>
@@ -506,42 +569,39 @@ export default function ParentDashboard({ userData }) {
       {view === 'profile' && <Profile userData={userData} className="" />}
 
       {openRow && (
-        <div className="modal-overlay" onClick={() => setOpenId(null)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h3>{openRow.hw.title}</h3>
+        <Modal title={openRow.hw.title} onClose={() => setOpenId(null)}>
+          <div className="field">
+            <div className="stat-label">Homework</div>
+            <p style={{ lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
+              {openRow.hw.description || 'No description provided.'}
+            </p>
+          </div>
+          <div className="grid grid-2">
             <div className="field">
-              <div className="stat-label">Homework</div>
-              <p style={{ lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
-                {openRow.hw.description || 'No description provided.'}
-              </p>
+              <div className="stat-label">Due date</div>
+              <div>{openRow.hw.dueDate || '—'}</div>
             </div>
-            <div className="grid grid-2">
-              <div className="field">
-                <div className="stat-label">Due date</div>
-                <div>{openRow.hw.dueDate || '—'}</div>
-              </div>
-              <div className="field">
-                <div className="stat-label">Maximum points</div>
-                <div>{openRow.graded ? openRow.max : 'Not graded'}</div>
-              </div>
-            </div>
-            <div className="row-badges" style={{ marginBottom: 6 }}>
-              <span className="chip accent">{targetLabel(openRow.hw.groupIds)}</span>
-              <StatusChip row={openRow} />
-              {openRow.pct != null && <span className="chip">{openRow.pct}%</span>}
-            </div>
-            {openRow.sub?.submittedAt && (
-              <div className="row-meta">
-                Handed in {new Date(openRow.sub.submittedAt).toLocaleString()}
-              </div>
-            )}
-            <div style={{ marginTop: 18 }}>
-              <button className="btn btn-ghost" onClick={() => setOpenId(null)}>
-                Close
-              </button>
+            <div className="field">
+              <div className="stat-label">Maximum points</div>
+              <div>{openRow.graded ? openRow.max : 'Not graded'}</div>
             </div>
           </div>
-        </div>
+          <div className="row-badges" style={{ marginBottom: 6 }}>
+            <span className="chip accent">{targetLabel(openRow.hw.groupIds)}</span>
+            <StatusChip row={openRow} />
+            {openRow.pct != null && <span className="chip">{openRow.pct}%</span>}
+          </div>
+          {openRow.sub?.submittedAt && (
+            <div className="row-meta">
+              Handed in {new Date(openRow.sub.submittedAt).toLocaleString()}
+            </div>
+          )}
+          <div className="modal-actions">
+            <button className="btn btn-ghost" onClick={() => setOpenId(null)}>
+              Close
+            </button>
+          </div>
+        </Modal>
       )}
     </AppShell>
   )

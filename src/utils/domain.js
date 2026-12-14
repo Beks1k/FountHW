@@ -1,4 +1,5 @@
 const MX_RECORD_TYPE = 15
+const LOOKUP_TIMEOUT_MS = 6000
 
 function extractDomain(email) {
   const at = email.lastIndexOf('@')
@@ -13,9 +14,12 @@ async function domainHasMx(domain) {
   ]
 
   for (const url of endpoints) {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), LOOKUP_TIMEOUT_MS)
     try {
       const res = await fetch(url, {
         headers: { Accept: 'application/dns-json' },
+        signal: controller.signal,
       })
       if (!res.ok) continue
       const data = await res.json()
@@ -26,7 +30,10 @@ async function domainHasMx(domain) {
         return false
       }
     } catch {
+      // Timeout or network error: try the next resolver.
       continue
+    } finally {
+      clearTimeout(timer)
     }
   }
 

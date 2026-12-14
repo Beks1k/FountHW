@@ -16,16 +16,22 @@ export default function GroupManager({ classId, groups, onChanged }) {
   const [students, setStudents] = useState([])
   const [newGroupName, setNewGroupName] = useState('')
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [assigningId, setAssigningId] = useState(null)
 
   useEffect(() => {
     const q = query(collection(db, 'users'), where('classId', '==', classId))
-    const unsub = onSnapshot(q, (snap) => {
-      setStudents(
-        snap.docs
-          .map((d) => ({ id: d.id, ...d.data() }))
-          .filter((u) => u.role === 'student')
-      )
-    })
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        setStudents(
+          snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .filter((u) => u.role === 'student')
+        )
+      },
+      (err) => setError(err?.message || 'Could not load students.')
+    )
     return () => unsub()
   }, [classId])
 
@@ -33,31 +39,34 @@ export default function GroupManager({ classId, groups, onChanged }) {
 
   const writeGroups = async (next) => {
     await updateDoc(doc(db, 'classes', classId), { groups: next })
-    onChanged()
+    onChanged?.()
   }
 
   const addGroup = async (e) => {
     e.preventDefault()
+    if (busy) return
     const name = newGroupName.trim()
     if (!name) return
-    if (
-      groupList.some(([, n]) => n.toLowerCase() === name.toLowerCase())
-    ) {
-      setError('A group with that name already exists')
+    if (groupList.some(([, n]) => n.toLowerCase() === name.toLowerCase())) {
+      setError('A group with that name already exists.')
       return
     }
     const id = `g_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
     setError('')
+    setBusy(true)
     try {
       await writeGroups({ ...(groups || {}), [id]: name })
       setNewGroupName('')
       toast('Group created', 'success')
     } catch (err) {
-      setError(err.message)
+      setError(err?.message || 'Could not create the group.')
+    } finally {
+      setBusy(false)
     }
   }
 
   const renameGroup = async (id) => {
+    if (busy) return
     const name = await confirm({
       title: 'Rename group',
       message: `This group is currently called "${groups[id]}".`,
@@ -72,26 +81,25 @@ export default function GroupManager({ classId, groups, onChanged }) {
     })
     if (!name) return
     const trimmed = name.trim()
-    if (!trimmed) return
-    if (trimmed === groups[id]) return
-    if (
-      groupList.some(
-        ([gid, n]) => gid !== id && n.toLowerCase() === trimmed.toLowerCase()
-      )
-    ) {
-      setError('A group with that name already exists')
+    if (!trimmed || trimmed === groups[id]) return
+    if (groupList.some(([gid, n]) => gid !== id && n.toLowerCase() === trimmed.toLowerCase())) {
+      setError('A group with that name already exists.')
       return
     }
     setError('')
+    setBusy(true)
     try {
       await writeGroups({ ...groups, [id]: trimmed })
       toast('Group renamed', 'success')
     } catch (err) {
-      setError(err.message)
+      setError(err?.message || 'Could not rename the group.')
+    } finally {
+      setBusy(false)
     }
   }
 
   const deleteGroup = async (id) => {
+    if (busy) return
     const ok = await confirm({
       title: `Delete group "${groups[id]}"?`,
       message: 'Students in this group will become unassigned.',
@@ -101,39 +109,76 @@ export default function GroupManager({ classId, groups, onChanged }) {
     const next = { ...groups }
     delete next[id]
     setError('')
+    setBusy(true)
     try {
       await writeGroups(next)
-      for (const s of students.filter((s) => s.groupId === id)) {
-        await updateDoc(doc(db, 'users', s.id), { groupId: null })
+      const members = students.filter((s) => s.groupId === id)
+      const results = await Promise.allSettled(
+        members.map((s) => updateDoc(doc(db, 'users', s.id), { groupId: null }))
+      )
+      const failed = results.filter((r) => r.status === 'rejected').length
+      if (failed > 0) {
+        toast(
+          `Group deleted, but ${failed} student${failed === 1 ? '' : 's'} could not be moved to Unassigned.`,
+          'error',
+          6000
+        )
+      } else {
+        toast('Group deleted', 'success')
       }
-      toast('Group deleted', 'success')
     } catch (err) {
-      setError(err.message)
+      setError(err?.message || 'Could not delete the group.')
+    } finally {
+      setBusy(false)
     }
   }
 
   const assign = async (student, groupId) => {
+    if (assigningId) return
     setError('')
+    setAssigningId(student.id)
     try {
       await updateDoc(doc(db, 'users', student.id), { groupId: groupId || null })
     } catch (err) {
-      setError(err.message)
+      setError(err?.message || 'Could not move that student.')
+    } finally {
+      setAssigningId(null)
     }
   }
 
   const membersOf = (groupId) =>
     students.filter((s) => (s.groupId || null) === (groupId || null))
 
+  const selectFor = (student) => (
+    <select
+      className="group-select"
+      value={student.groupId || ''}
+      disabled={assigningId === student.id}
+      onChange={(e) => assign(student, e.target.value)}
+      aria-label={`Group for ${student.username || student.email}`}
+    >
+      <option value="">Unassigned</option>
+      {groupList.map(([gid, gname]) => (
+        <option key={gid} value={gid}>
+          {gname}
+        </option>
+      ))}
+    </select>
+  )
+
   return (
     <div>
-      {error && <div className="note error">{error}</div>}
+      {error && <div className="note error" role="alert">{error}</div>}
 
       <div className="card">
-        <h3>Groups</h3>
-        <p className="card-hint">
-          Split your class into groups. You can target homework and
-          announcements at one group or several.
-        </p>
+        <div className="card-head">
+          <div>
+            <div className="card-title">Groups</div>
+            <div className="card-sub">
+              Split your class and target work at one or several groups.
+            </div>
+          </div>
+        </div>
 
         <form onSubmit={addGroup} className="group-add-form">
           <input
@@ -142,9 +187,11 @@ export default function GroupManager({ classId, groups, onChanged }) {
             placeholder="New group name, e.g. Group A"
             value={newGroupName}
             onChange={(e) => setNewGroupName(e.target.value)}
+            aria-label="New group name"
+            disabled={busy}
           />
-          <button type="submit" className="btn btn-primary btn-inline">
-            Add Group
+          <button type="submit" className="btn btn-primary btn-inline" disabled={busy}>
+            {busy ? 'Working...' : 'Add group'}
           </button>
         </form>
 
@@ -166,13 +213,14 @@ export default function GroupManager({ classId, groups, onChanged }) {
                 <button
                   className="btn btn-grade btn-sm"
                   onClick={() => renameGroup(id)}
+                  disabled={busy}
                 >
                   Rename
                 </button>
                 <button
-                  className="btn btn-ghost btn-sm"
-                  style={{ background: '#fee2e2', color: '#dc2626' }}
+                  className="btn btn-danger btn-sm"
                   onClick={() => deleteGroup(id)}
+                  disabled={busy}
                 >
                   Delete
                 </button>
@@ -185,21 +233,8 @@ export default function GroupManager({ classId, groups, onChanged }) {
 
             {membersOf(id).map((s) => (
               <div key={s.id} className="group-member">
-                <span className="group-member-name">
-                  {s.username || s.email}
-                </span>
-                <select
-                  className="group-select"
-                  value={s.groupId || ''}
-                  onChange={(e) => assign(s, e.target.value)}
-                >
-                  <option value="">Unassigned</option>
-                  {groupList.map(([gid, gname]) => (
-                    <option key={gid} value={gid}>
-                      {gname}
-                    </option>
-                  ))}
-                </select>
+                <span className="group-member-name">{s.username || s.email}</span>
+                {selectFor(s)}
               </div>
             ))}
           </div>
@@ -216,21 +251,8 @@ export default function GroupManager({ classId, groups, onChanged }) {
             )}
             {membersOf(null).map((s) => (
               <div key={s.id} className="group-member">
-                <span className="group-member-name">
-                  {s.username || s.email}
-                </span>
-                <select
-                  className="group-select"
-                  value=""
-                  onChange={(e) => assign(s, e.target.value)}
-                >
-                  <option value="">Unassigned</option>
-                  {groupList.map(([gid, gname]) => (
-                    <option key={gid} value={gid}>
-                      {gname}
-                    </option>
-                  ))}
-                </select>
+                <span className="group-member-name">{s.username || s.email}</span>
+                {selectFor(s)}
               </div>
             ))}
           </div>
