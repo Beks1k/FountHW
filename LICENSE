@@ -1,16 +1,105 @@
-FountHW — Proprietary License
+FOUNTHW — PROPRIETARY SOFTWARE LICENSE
 
-Copyright (c) 2026 Beks1k. All rights reserved.
+Copyright (c) 2026 M. Bekzat. All rights reserved.
 
-This source code is made available for viewing and evaluation only.
+1. OWNERSHIP
 
-Without prior written permission from the copyright holder, you may NOT:
-- use this software or any part of it in production or in any live service
-- deploy, host or distribute it, or any modified version of it
-- sell, sublicense or use it commercially
-- use it to build a competing product
+FountHW, including its source code, object code, architecture, original design, documentation, and other original materials, is the intellectual property of its copyright holder, Beks1k, to the extent protected by applicable law.
 
-You may read the code and run it locally to evaluate it.
+All rights not expressly granted under this license are reserved by the copyright holder.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. THE
-COPYRIGHT HOLDER IS NOT LIABLE FOR ANY CLAIM OR DAMAGES ARISING FROM ITS USE.
+2. LIMITED EVALUATION PERMISSION
+
+The copyright holder grants recipients a limited, non-exclusive, non-transferable, revocable permission to access, view, and evaluate the software for informational and evaluation purposes only.
+
+Recipients may run the software locally solely to assess its functionality.
+
+This permission does not grant any ownership, commercial, deployment, distribution, modification, or sublicensing rights.
+
+3. PROHIBITED ACTIVITIES
+
+Without prior written permission from the copyright holder, recipients are strictly prohibited from:
+
+- Using the software or any part of it in production environments or live services.
+- Deploying, hosting, publishing, or distributing the software or any modified version of it.
+- Selling, sublicensing, renting, leasing, or commercially exploiting the software.
+- Copying, reproducing, or redistributing the source code or substantial portions of it.
+- Modifying the software or creating derivative works.
+- Using the software or its substantial original components to develop competing products.
+- Providing the source code to third parties for unauthorized use, development, or reproduction.
+- Removing or altering copyright notices, license notices, or ownership information.
+- Claiming authorship or ownership of the software or its original components.
+
+These restrictions apply to both the complete software and its protected original components.
+
+4. REPOSITORY HISTORY AND PREVIOUS VERSIONS
+
+This license applies to all versions of FountHW, including:
+
+- Current and previous releases.
+- Historical source code and object code.
+- All Git commits, branches, tags, and revisions.
+- Previous implementations and versions maintained by the copyright holder.
+- Updates, patches, and modifications created by the copyright holder.
+
+Access to historical commits, branches, tags, or previous versions does not grant additional rights to use, copy, modify, distribute, deploy, or commercially exploit the software.
+
+No historical version shall be considered released under a different license solely because it predates the current version of this license.
+
+Any separately granted rights remain subject to their original applicable written terms.
+
+5. THIRD-PARTY COMPONENTS
+
+This license does not claim ownership of third-party software, libraries, frameworks, services, trademarks, or other materials incorporated into or used by FountHW.
+
+Such components remain subject to their respective licenses and terms.
+
+Recipients are responsible for complying with applicable third-party license requirements.
+
+6. COMMERCIAL USE AND PERMISSIONS
+
+Any commercial use, deployment, hosting, redistribution, modification, or other activity prohibited by this license requires prior written authorization from the copyright holder.
+
+Any commercial agreement must explicitly specify the scope of permitted use, applicable fees, duration, and any other agreed conditions.
+
+No permission shall be implied merely by accessing, downloading, viewing, or evaluating the repository.
+
+7. COPYRIGHT AND ATTRIBUTION
+
+All applicable copyright and ownership notices must remain intact.
+
+Unauthorized removal, alteration, or misrepresentation of ownership information is prohibited.
+
+8. TERMINATION
+
+Any permission granted under this license terminates automatically if a recipient violates its terms, subject to applicable law.
+
+Upon termination, the recipient must cease all activities that are no longer authorized.
+
+Termination does not eliminate liability for violations that occurred before termination.
+
+9. NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT, TO THE EXTENT PERMITTED BY APPLICABLE LAW.
+
+10. LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT HOLDER SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR OTHER DAMAGES ARISING OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+11. APPLICABLE LAW
+
+This license shall be interpreted in accordance with the applicable laws of the Republic of Kazakhstan, without prejudice to mandatory legal provisions.
+
+12. FINAL PROVISIONS
+
+If any provision of this license is found to be invalid or unenforceable, the remaining provisions shall remain in effect to the extent permitted by applicable law.
+
+No failure or delay by the copyright holder in exercising any right shall constitute a waiver of that right.
+
+Any exception, additional permission, or modification of this license must be expressly authorized in writing by the copyright holder.
+
+By accessing or using the software, recipients acknowledge that the software is proprietary and that their use is subject to the applicable terms of this license.
+
+Copyright holder: M. Bekzat
+
+All rights reserved.
