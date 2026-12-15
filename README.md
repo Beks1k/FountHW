@@ -10,7 +10,7 @@
 > The authors accept no liability for data loss, security incidents, or any
 > other damage arising from use of this software.
 >
-> Also check [**Android App**](https://github.com/beks1k/FountHW-AndroidApp) and [**Desktop App**]([https://example.com](https://github.com/beks1k/FountHW-DesktopAPP) for FountHW
+> Also check [**Android App**](https://github.com/beks1k/FountHW-AndroidApp) and [**Desktop App**](https://github.com/beks1k/FountHW-DesktopAPP) for FountHW
 
 # FountHW - Homework Manager
 
