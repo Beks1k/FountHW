@@ -4,6 +4,7 @@ import App from './App'
 import FeedbackProvider from './components/FeedbackProvider'
 import { applyStoredTheme } from './hooks/useTheme'
 import './index.css'
+import './license-notice.js'
 
 applyStoredTheme()
 
