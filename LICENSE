@@ -1,105 +1,68 @@
-FOUNTHW — PROPRIETARY SOFTWARE LICENSE
+FOUNTHW — ЛИЦЕНЗИОННОЕ СОГЛАШЕНИЕ НА ПРОПРИЕТАРНОЕ ПРОГРАММНОЕ ОБЕСПЕЧЕНИЕ
+Copyright (c) 2026 М. Бекзат. Все права защищены.
 
-Copyright (c) 2026 M. Bekzat. All rights reserved.
+1. ПРАВО СОБСТВЕННОСТИ И ИСКЛЮЧИТЕЛЬНЫЕ ПРАВА
+Программное обеспечение FountHW, включая его исходный код, объектный код, архитектуру, оригинальный дизайн, пользовательский интерфейс, документацию, веб-версию, размещенную по адресу beks1k.github.io/FountHW, а также любые иные оригинальные материалы, является объектом интеллектуальной собственности и принадлежит правообладателю — М. Бекзат (далее — «Правообладатель») в полном объеме, предусмотренном применимым законодательством.
+Все исключительные права, прямо не предоставленные в рамках настоящего Лицензионного соглашения (далее — «Лицензия»), сохраняются за Правообладателем.
 
-1. OWNERSHIP
+2. ОГРАНИЧЕННОЕ РАЗРЕШЕНИЕ НА ОЗНАКОМЛЕНИЕ
+Правообладатель предоставляет получателям ограниченное, неисключительное, непередаваемое и отзывное разрешение на доступ, просмотр и оценку программного обеспечения исключительно в информационных и ознакомительных целях.
+Получатели вправе запускать программное обеспечение локально исключительно для оценки его функциональности, а также использовать официальную веб-версию по адресу beks1k.github.io/FountHW в качестве конечных пользователей в соответствии с ее прямым назначением.
+Настоящее разрешение не предоставляет никаких прав собственности, коммерческого использования, развертывания, распространения, модификации или сублицензирования.
 
-FountHW, including its source code, object code, architecture, original design, documentation, and other original materials, is the intellectual property of its copyright holder, Beks1k, to the extent protected by applicable law.
+3. ЗАПРЕЩЕННЫЕ ДЕЙСТВИЯ
+Без предварительного письменного разрешения Правообладателя получателям строго запрещается:
+• Использовать программное обеспечение или любую его часть в коммерческих, производственных средах (production) или сторонних онлайн-сервисах.
+• Развертывать, размещать на хостинге, публиковать, встраивать (включая использование технологий iframe и аналогичных методов) или распространять программное обеспечение либо любую его модифицированную версию.
+• Продавать, сублицензировать, сдавать в аренду, передавать во временное пользование или иным образом коммерчески эксплуатировать программное обеспечение.
+• Копировать, воспроизводить или распространять исходный код или любую его часть (за исключением общепринятых стандартных синтаксических конструкций).
+• Модифицировать программное обеспечение, декомпилировать его или создавать на его основе производные произведения.
+• Использовать программное обеспечение или любые его оригинальные компоненты для разработки конкурирующих продуктов или сервисов.
+• Предоставлять исходный код третьим лицам для несанкционированного использования, разработки или воспроизведения.
+• Удалять, скрывать или изменять уведомления об авторских правах, текст настоящей Лицензии или информацию о Правообладателе.
+• Заявлять об авторстве, праве собственности или причастности к созданию программного обеспечения, его веб-версии или его оригинальных компонентов, а также выдавать программное обеспечение за собственный продукт.
+Указанные ограничения распространяются как на программное обеспечение в целом, так и на любые его охраняемые оригинальные компоненты.
 
-All rights not expressly granted under this license are reserved by the copyright holder.
+4. ИСТОРИЯ РЕПОЗИТОРИЯ И ПРЕДЫДУЩИЕ ВЕРСИИ
+Настоящая Лицензия распространяется на все версии FountHW, включая:
+• Текущие и предыдущие релизы.
+• Исторический исходный код и объектный код.
+• Все коммиты (commits), ветки (branches), теги (tags) и ревизии в системах контроля версий (Git).
+• Предыдущие реализации и версии, поддерживаемые Правообладателем.
+• Обновления, патчи и модификации, созданные Правообладателем.
+Доступ к историческим коммитам, веткам, тегам или предыдущим версиям не предоставляет дополнительных прав на использование, копирование, модификацию, распространение, развертывание или коммерческую эксплуатацию программного обеспечения.
+Никакая историческая версия не может считаться выпущенной под иной лицензией исключительно на том основании, что она предшествует текущей редакции настоящей Лицензии. Любые ранее выданные отдельные разрешения регулируются исключительно их оригинальными письменными условиями.
 
-2. LIMITED EVALUATION PERMISSION
+5. СТОРОННИЕ КОМПОНЕНТЫ
+Настоящая Лицензия не заявляет прав собственности на стороннее программное обеспечение, библиотеки, фреймворки, сервисы, товарные знаки или иные материалы, включенные в состав FountHW или используемые им.
+Такие компоненты регулируются их собственными лицензиями и условиями использования. Получатели самостоятельно несут ответственность за соблюдение требований лицензий на сторонние компоненты.
 
-The copyright holder grants recipients a limited, non-exclusive, non-transferable, revocable permission to access, view, and evaluate the software for informational and evaluation purposes only.
+6. КОММЕРЧЕСКОЕ ИСПОЛЬЗОВАНИЕ И РАЗРЕШЕНИЯ
+Любое коммерческое использование, развертывание, хостинг, распространение, модификация или иная деятельность, запрещенная настоящей Лицензией, требует предварительного письменного согласия (отдельного лицензионного договора) с Правообладателем.
+Любое коммерческое соглашение должно прямо определять объем разрешенного использования, размер вознаграждения, срок действия и иные согласованные условия. Никакие права не считаются предоставленными по умолчанию в результате доступа, скачивания, просмотра или оценки репозитория.
 
-Recipients may run the software locally solely to assess its functionality.
+7. АВТОРСКИЕ ПРАВА И УКАЗАНИЕ АВТОРСТВА
+Все применимые уведомления об авторских правах и принадлежности исключительных прав должны сохраняться в неизменном виде. Несанкционированное удаление, изменение или искажение информации о Правообладателе запрещено.
 
-This permission does not grant any ownership, commercial, deployment, distribution, modification, or sublicensing rights.
+8. ПРЕКРАЩЕНИЕ ДЕЙСТВИЯ РАЗРЕШЕНИЙ
+Любое разрешение, предоставленное в рамках настоящей Лицензии, прекращается автоматически в случае нарушения получателем ее условий в соответствии с применимым законодательством.
+После прекращения действия разрешений получатель обязан немедленно прекратить любую деятельность, связанную с программным обеспечением, и удалить все его копии. Прекращение действия разрешений не освобождает нарушителя от ответственности за нарушения, допущенные до момента такого прекращения.
 
-3. PROHIBITED ACTIVITIES
+9. ОТКАЗ ОТ ГАРАНТИЙ
+ПРОГРАММНОЕ ОБЕСПЕЧЕНИЕ ПРЕДОСТАВЛЯЕТСЯ «КАК ЕСТЬ» (AS IS), БЕЗ КАКИХ-ЛИБО ГАРАНТИЙ, ЯВНЫХ ИЛИ ПОДРАЗУМЕВАЕМЫХ, ВКЛЮЧАЯ, ПОМИМО ПРОЧЕГО, ГАРАНТИИ ТОВАРНОЙ ПРИГОДНОСТИ, СООТВЕТСТВИЯ КОНКРЕТНЫМ ЦЕЛЯМ И ОТСУТСТВИЯ НАРУШЕНИЙ ПРАВ ТРЕТЬИХ ЛИЦ, В МАКСИМАЛЬНОЙ СТЕПЕНИ, ДОПУСТИМОЙ ПРИМЕНИМЫМ ЗАКОНОДАТЕЛЬСТВОМ.
 
-Without prior written permission from the copyright holder, recipients are strictly prohibited from:
+10. ОГРАНИЧЕНИЕ ОТВЕТСТВЕННОСТИ
+В МАКСИМАЛЬНОЙ СТЕПЕНИ, ДОПУСТИМОЙ ПРИМЕНИМЫМ ЗАКОНОДАТЕЛЬСТВОМ, ПРАВООБЛАДАТЕЛЬ НИ ПРИ КАКИХ ОБСТОЯТЕЛЬСТВАХ НЕ НЕСЕТ ОТВЕТСТВЕННОСТИ ЗА ЛЮБЫЕ ПРЯМЫЕ, КОСВЕННЫЕ, СЛУЧАЙНЫЕ, ОСОБЫЕ ИЛИ ПОСЛЕДУЮЩИЕ УБЫТКИ (ВКЛЮЧАЯ УПУЩЕННУЮ ВЫГОДУ И ПОТЕРЮ ДАННЫХ), ВОЗНИКШИЕ В РЕЗУЛЬТАТЕ ИСПОЛЬЗОВАНИЯ ИЛИ НЕВОЗМОЖНОСТИ ИСПОЛЬЗОВАНИЯ ПРОГРАММНОГО ОБЕСПЕЧЕНИЯ.
 
-- Using the software or any part of it in production environments or live services.
-- Deploying, hosting, publishing, or distributing the software or any modified version of it.
-- Selling, sublicensing, renting, leasing, or commercially exploiting the software.
-- Copying, reproducing, or redistributing the source code or substantial portions of it.
-- Modifying the software or creating derivative works.
-- Using the software or its substantial original components to develop competing products.
-- Providing the source code to third parties for unauthorized use, development, or reproduction.
-- Removing or altering copyright notices, license notices, or ownership information.
-- Claiming authorship or ownership of the software or its original components.
+11. ПРИМЕНИМОЕ ПРАВО
+Настоящая Лицензия регулируется и толкуется в соответствии с действующим законодательством Республики Казахстан без ущерба для императивных норм права. Все споры, возникающие из настоящей Лицензии или в связи с ней, подлежат рассмотрению в судах Республики Казахстан по месту нахождения Правообладателя.
 
-These restrictions apply to both the complete software and its protected original components.
+12. ЗАКЛЮЧИТЕЛЬНЫЕ ПОЛОЖЕНИЯ
+Если какое-либо положение настоящей Лицензии будет признано недействительным или не имеющим юридической силы, остальные положения сохраняют свою полную силу и действие в пределах, допустимых применимым законодательством.
+Неиспользование или задержка в реализации Правообладателем любого своего права не означает отказ от такого права.
+Любые исключения, дополнительные разрешения или изменения условий настоящей Лицензии должны быть прямо оформлены в письменной форме и подписаны Правообладателем.
+Получая доступ к программному обеспечению или используя его, получатель подтверждает, что ознакомлен с условиями настоящей Лицензии, признает программное обеспечение проприетарным и обязуется соблюдать изложенные в ней требования.
 
-4. REPOSITORY HISTORY AND PREVIOUS VERSIONS
+Правообладатель: М. Бекзат
 
-This license applies to all versions of FountHW, including:
-
-- Current and previous releases.
-- Historical source code and object code.
-- All Git commits, branches, tags, and revisions.
-- Previous implementations and versions maintained by the copyright holder.
-- Updates, patches, and modifications created by the copyright holder.
-
-Access to historical commits, branches, tags, or previous versions does not grant additional rights to use, copy, modify, distribute, deploy, or commercially exploit the software.
-
-No historical version shall be considered released under a different license solely because it predates the current version of this license.
-
-Any separately granted rights remain subject to their original applicable written terms.
-
-5. THIRD-PARTY COMPONENTS
-
-This license does not claim ownership of third-party software, libraries, frameworks, services, trademarks, or other materials incorporated into or used by FountHW.
-
-Such components remain subject to their respective licenses and terms.
-
-Recipients are responsible for complying with applicable third-party license requirements.
-
-6. COMMERCIAL USE AND PERMISSIONS
-
-Any commercial use, deployment, hosting, redistribution, modification, or other activity prohibited by this license requires prior written authorization from the copyright holder.
-
-Any commercial agreement must explicitly specify the scope of permitted use, applicable fees, duration, and any other agreed conditions.
-
-No permission shall be implied merely by accessing, downloading, viewing, or evaluating the repository.
-
-7. COPYRIGHT AND ATTRIBUTION
-
-All applicable copyright and ownership notices must remain intact.
-
-Unauthorized removal, alteration, or misrepresentation of ownership information is prohibited.
-
-8. TERMINATION
-
-Any permission granted under this license terminates automatically if a recipient violates its terms, subject to applicable law.
-
-Upon termination, the recipient must cease all activities that are no longer authorized.
-
-Termination does not eliminate liability for violations that occurred before termination.
-
-9. NO WARRANTY
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT, TO THE EXTENT PERMITTED BY APPLICABLE LAW.
-
-10. LIMITATION OF LIABILITY
-
-TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT HOLDER SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR OTHER DAMAGES ARISING OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
-
-11. APPLICABLE LAW
-
-This license shall be interpreted in accordance with the applicable laws of the Republic of Kazakhstan, without prejudice to mandatory legal provisions.
-
-12. FINAL PROVISIONS
-
-If any provision of this license is found to be invalid or unenforceable, the remaining provisions shall remain in effect to the extent permitted by applicable law.
-
-No failure or delay by the copyright holder in exercising any right shall constitute a waiver of that right.
-
-Any exception, additional permission, or modification of this license must be expressly authorized in writing by the copyright holder.
-
-By accessing or using the software, recipients acknowledge that the software is proprietary and that their use is subject to the applicable terms of this license.
-
-Copyright holder: M. Bekzat
-
-All rights reserved.
+Все права защищены.
